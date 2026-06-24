@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     ForeignKey,
     String,
@@ -68,6 +69,27 @@ class Approval(Base):
         nullable=True
     )
 
+    # SLA Fields
+    sla_status: Mapped[str | None] = mapped_column(
+        String(50),
+        nullable=True
+    )
+
+    sla_due_time: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True
+    )
+
+    is_escalated: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False
+    )
+
+    current_escalation_to: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=True
+    )
+
     created_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now()
@@ -81,4 +103,9 @@ class Approval(Base):
 
     task = relationship(
         "Task"
+    )
+
+    escalation_user = relationship(
+        "User",
+        foreign_keys=[current_escalation_to]
     )

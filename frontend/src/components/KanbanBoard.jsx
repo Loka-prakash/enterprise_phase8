@@ -4,7 +4,7 @@ import {
 
 } from "react"
 
-import axios from "axios"
+import api from "../api/axios"
 
 import {
 
@@ -65,11 +65,6 @@ function KanbanBoard({
     setDocumentFiles] =
     useState({})
 
-  const token =
-    localStorage.getItem(
-      "token"
-    )
-
   const canManageTasks =
     user?.role === "admin" ||
     user?.role === "manager"
@@ -110,16 +105,10 @@ function KanbanBoard({
       try {
 
         const response =
-          await axios.get(
+          await api.get(
 
-            `http://127.0.0.1:8000/tasks/${taskId}/comments`,
+            `/tasks/${taskId}/comments`
 
-            {
-              headers: {
-                Authorization:
-                  `Bearer ${token}`
-              }
-            }
           )
 
         setComments(
@@ -151,9 +140,9 @@ function KanbanBoard({
 
       try {
 
-        await axios.post(
+        await api.post(
 
-          `http://127.0.0.1:8000/tasks/${taskId}/comments`,
+          `/tasks/${taskId}/comments`,
 
           {
             comment,
@@ -162,13 +151,6 @@ function KanbanBoard({
               internalInputs[
                 taskId
               ] || false
-          },
-
-          {
-            headers: {
-              Authorization:
-                `Bearer ${token}`
-            }
           }
         )
 
@@ -205,16 +187,10 @@ function KanbanBoard({
       try {
 
         const response =
-          await axios.get(
+          await api.get(
 
-            `http://127.0.0.1:8000/documents/task/${taskId}`,
+            `/documents/task/${taskId}`
 
-            {
-              headers: {
-                Authorization:
-                  `Bearer ${token}`
-              }
-            }
           )
 
         setDocuments(
@@ -263,18 +239,11 @@ function KanbanBoard({
 
       try {
 
-        await axios.post(
+        await api.post(
 
-          `http://127.0.0.1:8000/documents/upload?task_id=${taskId}`,
+          `/documents/upload?task_id=${taskId}`,
 
-          formData,
-
-          {
-            headers: {
-              Authorization:
-                `Bearer ${token}`
-            }
-          }
+          formData
         )
 
         setDocumentFiles(
@@ -316,16 +285,12 @@ function KanbanBoard({
       try {
 
         const response =
-          await axios.get(
+          await api.get(
 
-            `http://127.0.0.1:8000/documents/${documentItem.id}`,
+            `/documents/${documentItem.id}`,
 
             {
-              responseType: "blob",
-              headers: {
-                Authorization:
-                  `Bearer ${token}`
-              }
+              responseType: "blob"
             }
           )
 
@@ -526,6 +491,45 @@ function KanbanBoard({
                                       priority={task.priority}
                                     />
 
+                                    <span
+  className={
+    task.sla_status === "active"
+      ? "bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs"
+      : task.sla_status === "completed"
+      ? "bg-green-100 text-green-700 px-2 py-1 rounded text-xs"
+      : task.sla_status === "breached"
+      ? "bg-red-100 text-red-700 px-2 py-1 rounded text-xs"
+      : task.sla_status === "escalated"
+      ? "bg-orange-100 text-orange-700 px-2 py-1 rounded text-xs"
+      : "bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs"
+  }
+>
+  {task.sla_status || "No SLA"}
+</span>
+
+{
+  task.is_sla_breached && (
+    <div className="text-red-600 text-xs font-semibold mt-1">
+      SLA Breached
+    </div>
+  )
+}
+{
+  task.sla_due_time && (
+    <div className="text-xs text-gray-500 mt-1">
+      {task.sla_status === "active"
+        ? (() => {
+            const remaining = new Date(task.sla_due_time) - new Date()
+            if (remaining <= 0) return "Overdue!"
+            const hrs = Math.floor(remaining / 3600000)
+            const mins = Math.floor((remaining % 3600000) / 60000)
+            return `${hrs}h ${mins}m remaining`
+          })()
+        : `Due: ${new Date(task.sla_due_time).toLocaleString()}`
+      }
+    </div>
+  )
+}
                                   </div>
 
                                   <div className="mt-4 text-sm text-slate-500 space-y-3">

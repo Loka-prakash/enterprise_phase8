@@ -77,7 +77,8 @@ def create_razorpay_order(
             "key": RAZORPAY_KEY_ID,
             "order_id": order["id"],
             "amount": order["amount"],
-            "currency": order["currency"]
+            "currency": order["currency"],
+            "plan_name": plan.name
         }
 
     except Exception as e:

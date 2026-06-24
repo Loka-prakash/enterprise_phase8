@@ -6,7 +6,7 @@ import {
 
 } from "react"
 
-import axios from "axios"
+import api from "../api/axios"
 
 
 export default function CreateTaskForm({
@@ -39,26 +39,16 @@ export default function CreateTaskForm({
     setEmployees] =
     useState([])
 
-  const token =
-    localStorage.getItem("token")
-
-
   const fetchEmployees =
     async () => {
 
       try {
 
         const response =
-          await axios.get(
+          await api.get(
 
-            "http://127.0.0.1:8000/users/employees",
+            "/users/employees"
 
-            {
-              headers: {
-                Authorization:
-                  `Bearer ${token}`
-              }
-            }
           )
 
         setEmployees(
@@ -87,9 +77,9 @@ export default function CreateTaskForm({
 
       try {
 
-        await axios.post(
+        await api.post(
 
-          "http://127.0.0.1:8000/tasks/",
+          "/tasks/",
 
           {
             title,
@@ -102,13 +92,6 @@ export default function CreateTaskForm({
 
             assigned_to:
               parseInt(assignedTo)
-          },
-
-          {
-            headers: {
-              Authorization:
-                `Bearer ${token}`
-            }
           }
         )
 

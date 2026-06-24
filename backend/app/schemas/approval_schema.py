@@ -96,6 +96,14 @@ class ApprovalResponse(BaseModel):
     created_at: datetime
 
     updated_at: datetime
+    
+    sla_status: str | None = None
+
+    sla_due_time: datetime | None = None
+
+    is_escalated: bool = False
+
+    current_escalation_to: str | None = None
 
     class Config:
         from_attributes = True

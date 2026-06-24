@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-import axios from "axios"
+import api from "../api/axios"
 
 
 export default function EditTaskModal({
@@ -41,9 +41,6 @@ export default function EditTaskModal({
   const [users, setUsers] =
     useState([])
 
-  const token =
-    localStorage.getItem("token")
-
   const currentUser =
     JSON.parse(
       localStorage.getItem("user")
@@ -62,16 +59,10 @@ export default function EditTaskModal({
     try {
 
       const response =
-        await axios.get(
+        await api.get(
 
-          "http://127.0.0.1:8000/users/employees",
+          "/users/employees"
 
-          {
-            headers: {
-              Authorization:
-                `Bearer ${token}`
-            }
-          }
         )
 
       setUsers(
@@ -130,9 +121,9 @@ export default function EditTaskModal({
 
       try {
 
-        await axios.put(
+        await api.put(
 
-          `http://127.0.0.1:8000/tasks/${task.id}`,
+          `/tasks/${task.id}`,
 
           {
             title,
@@ -147,13 +138,6 @@ export default function EditTaskModal({
 
             assigned_to:
               Number(assignedTo)
-          },
-
-          {
-            headers: {
-              Authorization:
-                `Bearer ${token}`
-            }
           }
         )
 

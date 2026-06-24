@@ -3,7 +3,9 @@ from datetime import datetime
 from sqlalchemy import (
     DateTime,
     ForeignKey,
-    String
+    String,
+    Integer,
+    Text
 )
 
 from sqlalchemy.orm import (
@@ -41,6 +43,43 @@ class AuditLog(Base):
     )
 
     entity_id: Mapped[int | None] = mapped_column(
+        nullable=True
+    )
+
+    # NEW FIELDS
+
+    module_name: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    action_type: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    record_id: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True
+    )
+
+    old_data: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    new_data: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    ip_address: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    user_agent: Mapped[str | None] = mapped_column(
+        Text,
         nullable=True
     )
 

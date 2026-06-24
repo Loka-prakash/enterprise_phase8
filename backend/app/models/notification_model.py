@@ -36,6 +36,19 @@ class Notification(Base):
         nullable=False
     )
 
+    # New Fields
+    notification_type: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+        default="general"
+    )
+
+    priority: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="medium"
+    )
+
     is_read: Mapped[bool] = mapped_column(
         Boolean,
         default=False

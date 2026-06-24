@@ -130,6 +130,8 @@ class TaskAssign(BaseModel):
 class TaskResponse(BaseModel):
 
     id: int
+    
+    
 
     title: str
 
@@ -154,6 +156,12 @@ class TaskResponse(BaseModel):
     approval_status: str | None = None
 
     approval_remarks: str | None = None
+    
+    sla_status: str | None = None
+
+    sla_due_time: datetime | None = None
+
+    is_sla_breached: bool = False
 
     class Config:
 

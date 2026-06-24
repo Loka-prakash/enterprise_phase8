@@ -8,6 +8,10 @@ from app.models.task_history_model import (
     TaskHistory
 )
 
+from app.services.sla_tracking_service import (
+    start_sla_tracking
+)
+
 from app.models.approval_model import (
     Approval
 )
@@ -15,6 +19,8 @@ from app.models.approval_model import (
 from app.models.approval_history_model import (
     ApprovalHistory
 )
+
+from app.models.sla_tracking_model import SLATracking
 
 from app.models.user_model import (
     User
@@ -291,13 +297,19 @@ def create_new_task(
     )
 
     task = create_task(
-
-        db,
-
-        task,
-
-        current_user.id
-    )
+    db,
+    task,
+    current_user.id
+)
+    print("TASK CREATED:", task.id)
+    
+    start_sla_tracking(
+    db,
+    "task",
+    task.id,
+    task.priority
+)
+    print("SLA CREATED")
 
     create_audit_log(
         db,
@@ -420,6 +432,29 @@ def fetch_tasks(
             task.approval_status = None
 
             task.approval_remarks = None
+            
+            sla_record = db.execute(
+    select(SLATracking)
+    .where(
+        SLATracking.module_name == "task",
+        SLATracking.record_id == task.id
+    )
+    .order_by(
+        SLATracking.id.desc()
+    )
+).scalar_one_or_none()
+            if sla_record:
+                task.sla_status = sla_record.status
+                task.sla_due_time = sla_record.due_time
+                task.is_sla_breached = (
+        sla_record.status == "breached"
+    )
+            else:
+                task.sla_status = None
+
+                task.sla_due_time = None
+
+                task.is_sla_breached = False
 
     return attach_task_user_names(
         db,
@@ -467,6 +502,25 @@ def fetch_task_by_id(
     attach_task_user_names(
         db,
         [task]
+    )
+    
+    sla_record = db.execute(
+    select(SLATracking)
+    .where(
+        SLATracking.module_name == "task",
+        SLATracking.record_id == task.id
+    )
+    .order_by(
+        SLATracking.id.desc()
+    )
+).scalar_one_or_none()
+    if sla_record:
+        task.sla_status = sla_record.status
+
+        task.sla_due_time = sla_record.due_time
+
+        task.is_sla_breached = (
+        sla_record.status == "breached"
     )
 
     return task
@@ -984,6 +1038,13 @@ def change_task_status(
         db.add(approval)
 
         db.flush()
+        
+        start_sla_tracking(
+    db,
+    "approval",
+    approval.id,
+    task.priority
+)
 
         approval_history = ApprovalHistory(
 

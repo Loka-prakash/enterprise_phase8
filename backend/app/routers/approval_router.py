@@ -2,7 +2,7 @@ from fastapi import (
     APIRouter,
     Depends
 )
-
+from app.core.dependencies import require_manager_or_admin
 from fastapi_pagination import Page, paginate
 
 from fastapi_pagination.ext.sqlalchemy import paginate as sqlalchemy_paginate
@@ -13,6 +13,14 @@ from app.db.deps import get_db
 
 from app.core.dependencies import (
     get_current_user
+)
+from app.services.approval_service import (
+    escalate_approval,
+    get_escalation_history
+)
+from app.services.approval_service import (
+    escalate_approval,
+    get_escalation_history
 )
 
 from app.schemas.approval_schema import (
@@ -187,4 +195,31 @@ def review_approval_api(
         review_data,
 
         current_user
+    )
+
+@router.post(
+    "/{approval_id}/escalate"
+)
+def escalate_approval_api(
+    approval_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_manager_or_admin)
+):
+    return escalate_approval(
+        db,
+        approval_id,
+        current_user
+    )
+    
+@router.get(
+    "/{approval_id}/escalation-history"
+)
+def approval_escalation_history(
+    approval_id: int,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    return get_escalation_history(
+        db,
+        approval_id
     )

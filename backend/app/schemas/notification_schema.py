@@ -11,6 +11,10 @@ class NotificationResponse(BaseModel):
 
     message: str
 
+    notification_type: str = "general"
+
+    priority: str = "medium"
+
     is_read: bool
 
     created_at: datetime | None = None

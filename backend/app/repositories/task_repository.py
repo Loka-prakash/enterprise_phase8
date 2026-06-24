@@ -1,8 +1,12 @@
-from sqlalchemy import select
+from sqlalchemy import select, delete as sa_delete
 
 from sqlalchemy.orm import Session
 
 from app.models.task_model import Task
+from app.models.task_history_model import TaskHistory
+from app.models.task_comment_model import TaskComment
+from app.models.document_model import Document
+from app.models.approval_model import Approval
 
 
 def create_task(
@@ -121,6 +125,11 @@ def delete_task(
 
     task: Task
 ):
+    db.execute(sa_delete(TaskHistory).where(TaskHistory.task_id == task.id))
+    db.execute(sa_delete(TaskComment).where(TaskComment.task_id == task.id))
+    db.execute(sa_delete(Document).where(Document.task_id == task.id))
+    db.execute(sa_delete(Approval).where(Approval.task_id == task.id))
+    db.flush()
 
     db.delete(task)
 

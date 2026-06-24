@@ -24,6 +24,16 @@ import AuditLogsPage from "./pages/AuditLogsPage"
 
 import SubscriptionPlansPage from "./pages/SubscriptionPlansPage"
 
+import SLARulesPage from "./pages/SLARulesPage"
+
+import SLADashboardPage from "./pages/SLADashboardPage"
+
+import NotificationPreferencesPage from "./pages/NotificationPreferencesPage"
+
+import ApprovalEscalationsPage from "./pages/ApprovalEscalationsPage"
+
+import ApprovalDelegationsPage
+from "./pages/ApprovalDelegationsPage"
 
 function App() {
 
@@ -107,6 +117,57 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+  path="/admin/sla-rules"
+  element={
+    <ProtectedRoute>
+      <SLARulesPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/dashboard/sla"
+  element={
+    <ProtectedRoute>
+      <SLADashboardPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/notification-preferences"
+  element={
+    <ProtectedRoute>
+      <NotificationPreferencesPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/approval-escalations"
+  element={
+    <ProtectedRoute>
+      <ApprovalEscalationsPage />
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/approval-delegations"
+  element={
+    <ProtectedRoute>
+      <ApprovalDelegationsPage />
+    </ProtectedRoute>
+  }
+/>
+
+    
+
+ 
+
+ 
 
       </Routes>
 

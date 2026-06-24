@@ -16,9 +16,11 @@ from app.models.task_comment_model import TaskComment
 from app.models.approval_model import Approval
 
 from app.models.approval_history_model import ApprovalHistory
-
+from app.models.sla_rule_model import SLARule
+from app.models.sla_tracking_model import SLATracking
+from app.models.approval_escalation_model import ApprovalEscalation
 from app.models.document_model import Document
-
+from app.models.approval_delegation_model import ApprovalDelegation
 from app.models.audit_log_model import AuditLog
 
 from app.models.notification_model import Notification
@@ -32,6 +34,8 @@ from app.models.saas_model import Subscription
 from app.models.saas_model import CreditLedger
 
 from app.models.saas_model import BillingTransaction
+
+from app.models.notification_preference_model import NotificationPreference
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

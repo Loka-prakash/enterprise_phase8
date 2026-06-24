@@ -8,6 +8,8 @@ from app.models.approval_model import Approval
 
 from app.models.approval_history_model import ApprovalHistory
 
+from app.models.approval_escalation_model import ApprovalEscalation
+
 from app.models.task_model import Task
 
 from app.models.task_history_model import TaskHistory
@@ -15,7 +17,7 @@ from app.models.task_history_model import TaskHistory
 from app.models.user_model import User
 
 from app.schemas.approval_schema import ApprovalCreate, ApprovalReview
-
+from app.models.sla_tracking_model import SLATracking
 from app.services.audit_log_service import (
     create_audit_log
 )
@@ -292,15 +294,48 @@ def create_approval_request(
 
 
 def fetch_approvals(
-        
     db: Session,
     current_user
 ):
-    return db.execute(
+
+    approvals = db.execute(
         get_approvals_statement(
             current_user
         )
     ).scalars().all()
+
+    for approval in approvals:
+
+        sla = db.execute(
+            select(SLATracking).where(
+                SLATracking.module_name == "approval",
+                SLATracking.record_id == approval.id
+            )
+        ).scalar_one_or_none()
+
+        if sla:
+
+            approval.sla_status = sla.status
+
+            approval.sla_due_time = sla.due_time
+
+            approval.is_escalated = (
+                sla.status == "escalated"
+            )
+
+        else:
+
+            approval.sla_status = None
+
+            approval.sla_due_time = None
+
+            approval.is_escalated = False
+
+        if approval.current_escalation_to:
+            escalated_user = db.get(User, approval.current_escalation_to)
+            approval.current_escalation_to = escalated_user.name if escalated_user else str(approval.current_escalation_to)
+
+    return approvals
 
 
 def get_approvals_statement(
@@ -647,3 +682,63 @@ def get_approval_history_statement(
     ).order_by(
         ApprovalHistory.created_at.desc()
     )
+def escalate_approval(
+    db,
+    approval_id: int,
+    current_user
+):
+
+    approval = db.get(
+        Approval,
+        approval_id
+    )
+
+    if not approval:
+        raise HTTPException(
+            status_code=404,
+            detail="Approval not found"
+        )
+
+    admin = db.execute(
+        select(User).where(
+            User.role == "admin",
+            User.id != current_user.id
+        )
+    ).scalars().first()
+
+    if not admin:
+        raise HTTPException(
+            status_code=400,
+            detail="No admin available for escalation"
+        )
+
+    approval.is_escalated = True
+    approval.current_escalation_to = admin.id
+
+    escalation = ApprovalEscalation(
+        approval_id=approval.id,
+        escalated_from=current_user.id,
+        escalated_to=admin.id,
+        reason="Manual escalation by reviewer",
+        escalation_level=1,
+        status="pending"
+    )
+
+    db.add(escalation)
+    db.commit()
+    db.refresh(approval)
+
+    return approval  
+
+def get_escalation_history(
+    db,
+    approval_id: int
+):
+    return db.execute(
+        select(ApprovalEscalation).where(
+            ApprovalEscalation.approval_id == approval_id
+        ).order_by(
+            ApprovalEscalation.escalated_at.desc()
+        )
+    ).scalars().all()       
+
